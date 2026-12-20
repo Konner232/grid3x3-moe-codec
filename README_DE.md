@@ -6,6 +6,8 @@
 **Hardware:** Einzelner Consumer-PC — NVIDIA GeForce RTX 4070 (12 GB VRAM), AMD Ryzen 7 5800X, 32 GB DDR4 (2133 MHz), SanDisk Ultra 3D NVMe  
 **Framework:** PyTorch 2.7 (`bf16`) + eigene **Fused Batched Triton-GPU-Kernel**
 
+![Grid3x3-MoE-Codec Ergebnisse](docs/figures/fig1_grid3x3_results.png)
+
 ---
 
 ## Hauptergebnis: Ein echtes 30,5-Milliarden-Parameter-MoE (128 Experten) läuft lokal in 11,30 GB VRAM!

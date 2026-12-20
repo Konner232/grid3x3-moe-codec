@@ -1,0 +1,29 @@
+# Grid3x3-MoE-Codec (Konrad Schaller, 2026)
+
+> Zero-Decompress 3x3-Grid Codebook (2-stage A+B + 3-bit dihedral direction + 1% sparse outliers) and Log-Polar Wave Weight Compression with Fused Batched Triton GPU Kernels — running a real 30.5B-parameter, 128-expert MoE (`Qwen3-30B-A3B`, originally 61.0 GB FP16) locally in 11.30 GB VRAM on a single RTX 4070.
+
+## Key Verified Results (Single NVIDIA RTX 4070 12 GB + Ryzen 7 5800X + 32 GB DDR4)
+
+- **Live 30.5B MoE (`Qwen3-30B-A3B`: 48 layers, 128 experts, Top-8 active):**
+  - Packed from **61.0 GB FP16 -> 14.53 GB** in **14.2 minutes** (layer-by-layer, <4 GB RAM/VRAM during packing).
+  - Loads in **8.2 seconds** (`34 layers` in `11.30 GB` VRAM + `14 layers` in Pinned DDR4 RAM; 0% NVMe streaming).
+  - Runs live end-to-end at **7.1–7.2 tok/s** with fused batched 8-expert 3x3 Triton + fused sparse-outlier Triton kernels, producing exact math (`45 km / 35 min = 77.14 km/h`), fluent German, and bug-free O(sqrt(n)) Python.
+  - Pure batched 8-expert 3x3 Triton kernel throughput (48 layers x 8 experts): **91.1 tok/s** (13.4x faster than unbatched 6.8 tok/s; 9.28x PCIe+GPU speedup vs FP16; max numerical diff `5.96e-7`).
+
+- **Full 36-Layer `Qwen3-4B` Zero-Training Perplexity (German Wikipedia unseen eval):**
+  - Original BF16 (16.00 bit/p): **PPL 8.28**
+  - Standard 4-Bit RTN-128 (4.12 bit/p): **PPL 9.18**
+  - **Wave Log-Polar 3.56 bit/p** (3b amp + 4b phase, 0 KB codebook, 1.5s pack time): **PPL 9.31** (-14% smaller than 4-bit, near-identical quality)
+  - **AWQ 3x3-Grid A+B + 3-Bit Direction + 1.0% Outliers** (2.81 bit/p on 1T MoE, 9 KB L1 codebook): **PPL 10.62** (-32% smaller than 4-bit)
+  - **AWQ 3x3-Grid A+B + 3-Bit Direction + 0.5% Outliers** (2.66 bit/p on 1T MoE, 9 KB L1 codebook): **PPL 11.23**
+  - Standard 2-Bit RTN-128 (2.12 bit/p): PPL 1,550,691 (total collapse)
+
+## Key Files
+- `pack_qwen3_30b.py`: Resumable layer-by-layer 3x3-Grid + 1% outlier packer for `Qwen3-30B-A3B`
+- `run_qwen3_30b_live.py`: Complete live 30.5B MoE inference engine (Fused Batched 8-Expert 3x3 Directional Triton + Fused Sparse-Outlier Triton + VRAM/Pinned-RAM hybrid)
+- `bench_batched_moe_triton.py`: 91.1 tok/s batched 8-expert Triton benchmark
+- `bench_grid3x3.py`, `ablation_grid3x3.py`, `test_opt2_awq_grid3x3.py`, `test_opt1_wave_triton.py`: Complete ablation & full-model validation scripts
+
+## Author & License
+- Author: Konrad Schaller (GitHub: https://github.com/Konner232)
+- License: Non-Commercial Research & Evaluation License

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+qwen3_30b_packed/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*_log.txt
+_tmp_*

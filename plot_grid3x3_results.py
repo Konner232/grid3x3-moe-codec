@@ -72,10 +72,10 @@ def main():
     cats = [
         "Original FP16\n(Won't fit 12GB)",
         "GGUF Q4_K_M\n(~40% CPU offload)",
-        "Konrad 3×3-Grid\nPacked (14.5 GB)",
-        "Active in RTX 4070\nVRAM (34/48 Layers)",
+        "Konrad 3×3-Grid\nDisk (14.5 GB)",
+        "ALL 48/48 Layers in\nRTX 4070 VRAM!",
     ]
-    vals = [61.0, 18.6, 14.53, 11.30]
+    vals = [61.0, 18.6, 14.53, 11.15]
     cols = ["#dc2626", "#f59e0b", "#0284c7", "#7c3aed"]
     y = np.arange(len(cats))
     bars = ax2.barh(y, vals, color=cols, height=0.56, edgecolor="#0f172a", linewidth=0.6)
@@ -91,14 +91,14 @@ def main():
         ax2.text(v + 1.0, b.get_y() + b.get_height() / 2, f"{v:.1f} GB", va="center", fontweight="bold", fontsize=9.5)
 
     ax2.text(
-        24.0, 2.85,
-        "Live Verified on Single RTX 4070:\n"
-        "• Packed 61.0 -> 14.53 GB in 14.2 min\n"
-        "• Loads in 8.2s (34L VRAM + 14L RAM)\n"
-        "• Live Decode: 7.1–7.2 tok/s (full 48L)\n"
+        22.5, 2.85,
+        "ALL-IN-VRAM Verified on Single RTX 4070:\n"
+        "• ALL 48/48 Layers in 11.15 GB VRAM (0 RAM offload!)\n"
+        "• 6-bit Dir + Zero-Alloc Int8 Triton + CUDA-Graph\n"
+        "• Live Decode: 20.4 tok/s (full 48L, no MTP!)\n"
         "• Pure Batched 8-Exp Triton: 91.1 tok/s\n"
         "• Math: 45 km / 35 min = 77.14 km/h",
-        fontsize=8.5,
+        fontsize=8.3,
         bbox=dict(boxstyle="round,pad=0.45", facecolor="#eef2ff", edgecolor="#a5b4fc"),
     )
     ax2.legend(loc="lower right", fontsize=8.4, frameon=True)

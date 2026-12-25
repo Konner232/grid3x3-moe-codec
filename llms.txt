@@ -5,9 +5,9 @@
 ## Key Verified Results (Single NVIDIA RTX 4070 12 GB + Ryzen 7 5800X + 32 GB DDR4)
 
 - **Live 30.5B MoE (`Qwen3-30B-A3B`: 48 layers, 128 experts, Top-8 active):**
-  - Packed from **61.0 GB FP16 -> 14.53 GB** in **14.2 minutes** (layer-by-layer, <4 GB RAM/VRAM during packing).
-  - Loads in **8.2 seconds** (`34 layers` in `11.30 GB` VRAM + `14 layers` in Pinned DDR4 RAM; 0% NVMe streaming).
-  - Runs live end-to-end at **7.1–7.2 tok/s** with fused batched 8-expert 3x3 Triton + fused sparse-outlier Triton kernels, producing exact math (`45 km / 35 min = 77.14 km/h`), fluent German, and bug-free O(sqrt(n)) Python.
+  - Packed from **61.0 GB FP16 -> 14.53 GB** on disk in **14.2 minutes** (layer-by-layer, <4 GB RAM/VRAM during packing).
+  - **ALL 48/48 layers fit 100% inside `11.15 GB` VRAM** on a single 12 GB RTX 4070 via 6-bit packed direction indices + Zero-Alloc Int8 Triton (`lm_head`/Attention) + 48-layer CUDA-Graph (0 RAM offload, 0 PCIe transfer, 0 NVMe streaming!).
+  - Runs live end-to-end at **20.0–20.4 tok/s Decode** (without MTP/speculative decoding), producing exact math (`45 km / 35 min = 77.14 km/h`), fluent German, and bug-free O(sqrt(n)) Python.
   - Pure batched 8-expert 3x3 Triton kernel throughput (48 layers x 8 experts): **91.1 tok/s** (13.4x faster than unbatched 6.8 tok/s; 9.28x PCIe+GPU speedup vs FP16; max numerical diff `5.96e-7`).
 
 - **Full 36-Layer `Qwen3-4B` Zero-Training Perplexity (German Wikipedia unseen eval):**

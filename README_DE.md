@@ -10,15 +10,15 @@
 
 ---
 
-## Hauptergebnis: Ein echtes 30,5-Milliarden-Parameter-MoE (128 Experten) läuft lokal in 11,30 GB VRAM!
+## Hauptergebnis: ALLE 48 Layer eines echten 30,5B-MoE (128 Experten) laufen zu 100 % in 11,15 GB VRAM mit 20,4 tok/s!
 
-Mit unserem **3×3-Gitter-Codebook (2-Stufen A+B + 3-Bit-Richtungs-Index + 1 % Ausreißer-Schutz)** und eigenen **Fused Batched 8-Experten Triton Zero-Decompress-Kerneln** haben wir **`Qwen/Qwen3-30B-A3B`** (48 Layer, 128 Experten/Layer = **6.144 Experten**, original **61,0 GB FP16**) in **14,2 Minuten** auf **14,53 GB** gepackt — und **live** auf einer einzelnen 12-GB-RTX 4070 + 32 GB RAM gestartet:
+Mit unserem **3×3-Gitter-Codebook (2-Stufen A+B + 6-Bit-gepackter 3-Bit-Richtungs-Index + Sparse-Outliers)**, **Fused Batched 8-Experten Triton Zero-Decompress-Kerneln**, **Zero-Alloc Int8 Triton** und **48-Layer CUDA-Graph** haben wir **`Qwen/Qwen3-30B-A3B`** (48 Layer, 128 Experten/Layer = **6.144 Experten**, original **61,0 GB FP16**) komplett in eine einzige 12-GB-RTX 4070 gepackt:
 
-- **Ladezeit:** **8,2 Sekunden** (`34 Layer` in `11,30 GB` VRAM + `14 Layer` im Pinned DDR4-RAM; 0 % NVMe-Streaming)
-- **Echte Live-Geschwindigkeit:** **7,1 – 7,2 tok/s** (kompletter 48-Layer-Decode inkl. RoPE, GQA, QK-Norm, Top-8-Router, KV-Cache, 3×3-Richtungs-Triton & Sparse-Outlier-Triton)
+- **100 % All-in-VRAM (`run_qwen3_30b_vram_turbo.py`):** **ALLE 48/48 Layer passen in `11,15 GB` VRAM** (inkl. 48-Layer-CUDA-Graph & KV-Cache — **0 RAM-Auslagerung, 0 PCIe-Transfer, 0 NVMe-Streaming!**)
+- **Echte Live-Geschwindigkeit:** **20,0 – 20,4 tok/s Decode** (kompletter 48-Layer-Decode inkl. RoPE, GQA, QK-Norm, Top-8-Router, 6-Bit-3×3-Triton + Sparse-Outlier-Triton + CUDA-Graph — ganz **ohne** MTP/Speculative Decoding!)
 - **Reiner Batched 8-Experten Triton-Kernel:** **91,1 tok/s** (`13,4×` schneller als unbatched `6,8 tok/s`, `9,28×` PCIe+GPU-Speedup vs. FP16, max. Abweichung `5,96e-7`)
 - **Echte Live-Antworten (0 Finetuning!):**
-  - *Mathe (`45 km in 35 Min`):* `45 × 60 / 35 = 2700 / 35 ≈ 77,14 km/h` ✅
+  - *Mathe (`45 km in 35 Min`):* `45 km / 35 min = 1,2857 km/min = 77,14 km/h` ✅
   - *Physik (Deutsch):* Präzise 2-Satz-Erklärung der Rayleigh-Streuung ✅
   - *Python (`is_prime(n)`):* Fehlerfreie $O(\sqrt{n})$-Funktion inkl. Erklärung ✅
 

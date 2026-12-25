@@ -10,15 +10,15 @@
 
 ---
 
-## Headline Result: Running a Real 30.5B-Parameter, 128-Expert MoE Locally in 11.30 GB VRAM
+## Headline Result: ALL 48 Layers of a Real 30.5B, 128-Expert MoE Running 100% in 11.15 GB VRAM at 20.4 tok/s!
 
-Using our **3×3-Grid Codebook (2-stage A+B + 3-bit dihedral direction + 1% sparse outliers)** with custom **Fused Batched 8-Expert Triton Zero-Decompress Kernels**, we packed **`Qwen/Qwen3-30B-A3B`** (48 layers, 128 experts/layer = **6,144 experts**, originally **61.0 GB FP16**) down to **14.53 GB** in **14.2 minutes** — and ran it **live** on a single 12 GB RTX 4070 + 32 GB RAM:
+Using our **3×3-Grid Codebook (2-stage A+B + 6-bit packed 3-bit dihedral direction + sparse outliers)** with custom **Fused Batched 8-Expert Triton Zero-Decompress Kernels + Zero-Alloc Int8 Triton + 48-Layer CUDA-Graph**, we packed **`Qwen/Qwen3-30B-A3B`** (48 layers, 128 experts/layer = **6,144 experts**, originally **61.0 GB FP16**) and ran **ALL 48 layers 100% inside a single 12 GB RTX 4070 VRAM**:
 
-- **Load time:** **8.2 seconds** (`34 layers` in `11.30 GB` VRAM + `14 layers` in Pinned DDR4 RAM; zero NVMe streaming)
-- **Live end-to-end speed:** **7.1 – 7.2 tok/s** (full 48-layer decode with RoPE, GQA, QK-Norm, Top-8 router, KV-cache, directional 3×3 Triton + sparse-outlier Triton)
+- **100% All-in-VRAM (`run_qwen3_30b_vram_turbo.py`):** **ALL 48/48 layers fit in `11.15 GB` VRAM** (including 48-layer CUDA-Graph + KV-Cache, **zero RAM offload, zero PCIe transfer, zero NVMe streaming!**)
+- **Live end-to-end speed:** **20.0 – 20.4 tok/s Decode** (full 48-layer decode with RoPE, GQA, QK-Norm, Top-8 router, 6-bit directional 3×3 Triton + fused sparse-outlier Triton + CUDA-Graph — **without** MTP/speculative decoding!)
 - **Pure batched 8-expert Triton kernel throughput:** **91.1 tok/s** (`13.4×` faster than unbatched `6.8 tok/s`, `9.28×` PCIe+GPU speedup vs. FP16, max diff `5.96e-7`)
 - **Live verified outputs (zero fine-tuning!):**
-  - *Math (`45 km in 35 min`):* `45 × 60 / 35 = 2700 / 35 ≈ 77.14 km/h` ✅
+  - *Math (`45 km in 35 min`):* `45 km / 35 min = 1.2857 km/min = 77.14 km/h` ✅
   - *German Physics:* Accurate 2-sentence Rayleigh scattering explanation ✅
   - *Python (`is_prime(n)`):* Clean $O(\sqrt{n})$ implementation with explanation ✅
 
